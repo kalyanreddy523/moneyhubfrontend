@@ -1,5 +1,4 @@
 "use client"
-
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
 import { Button } from "./ui/button"
@@ -85,10 +84,25 @@ export function AdminPanel({ completedleads, pendingleads, conversionrate }) {
   const [partnerdata, setpartnerdata] = useState([]);
   const [totalinvestment, setTotalInvestment] = useState('');
   const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    Name: "",
+    Email: "",
+    Password: "",
+    Mobile: "",
+    Location: "",
+    Role: ""
+  });
 
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
 
   const FetchAgents = () => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/agents`)
@@ -107,7 +121,7 @@ export function AdminPanel({ completedleads, pendingleads, conversionrate }) {
   }
 
   const Fetchpartners = () => {
-    fetch('${process.env.NEXT_PUBLIC_API_URL}/partner/role')
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/partner/role`)
       .then(response => response.json())
       .then(data => setpartnerdata(data))
   }
@@ -192,6 +206,37 @@ export function AdminPanel({ completedleads, pendingleads, conversionrate }) {
 
   // Safe category calculations
   const safeCategories = categories || []
+
+const handleSubmit = async () => {
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/partner/addpartner`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(formData)
+    });
+
+    const data = await response.json();
+
+    if (data.status === 201) {
+      alert("Manager Created Successfully");
+      handleClose();
+
+      setFormData({
+        Name: "",
+        Email: "",
+        Password: "",
+        Mobile: "",
+        Location: "",
+        Role: ""
+      });
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Error creating manager");
+  }
+};
 
   return (
     <>
@@ -507,21 +552,82 @@ export function AdminPanel({ completedleads, pendingleads, conversionrate }) {
                       aria-describedby="modal-modal-description"
                     >
                       <Box sx={style}>
-                        <Typography variant="h5" sx={{textAlign:"center"}}>Add Manager</Typography>
-                        <br/>
-                       <TextField id="standard-basic" label="Enter the Name" variant="standard" placeholder="Enter the Name" />
-                       <br/> <br/>
-                       <TextField id="standard-basic" label="Enter the Mail" variant="standard" placeholder="Enter the Mail" />
-                       <br/> <br/>
-                       <TextField id="standard-basic" label="Enter the Password" variant="standard" placeholder="Enter the Password" />
-                       <br/> <br/>
-                       <TextField id="standard-basic" label="Enter the Mobile" variant="standard" placeholder="Enter the Mobile" />
-                       <br/> <br/>
-                       <TextField id="standard-basic" label="Enter the Location" variant="standard" placeholder="Enter the Location" />
-                       <br/> <br/>
-                       <TextField id="standard-basic" label="Enter the Role" variant="standard" placeholder="Enter the Role" />
-                       <br/> <br/>
-                       <Button size="sm">Submit</Button>
+                        <Typography variant="h5" sx={{ textAlign: "center" }}>Add Manager</Typography>
+                        <br />
+                        <TextField
+                          label="Enter the Name"
+                          variant="standard"
+                          fullWidth
+                          name="Name"
+                          value={formData.Name}
+                          onChange={handleChange}
+                        />
+
+                        <br /><br />
+
+                        <TextField
+                          label="Enter the Mail"
+                          variant="standard"
+                          fullWidth
+                          name="Email"
+                          value={formData.Email}
+                          onChange={handleChange}
+                        />
+
+                        <br /><br />
+
+                        <TextField
+                          label="Enter the Password"
+                          variant="standard"
+                          type="password"
+                          fullWidth
+                          name="Password"
+                          value={formData.Password}
+                          onChange={handleChange}
+                        />
+
+                        <br /><br />
+
+                        <TextField
+                          label="Enter the Mobile"
+                          variant="standard"
+                          fullWidth
+                          name="Mobile"
+                          value={formData.Mobile}
+                          onChange={handleChange}
+                        />
+
+                        <br /><br />
+
+                        <TextField
+                          label="Enter the Location"
+                          variant="standard"
+                          fullWidth
+                          name="Location"
+                          value={formData.Location}
+                          onChange={handleChange}
+                        />
+
+                        <br /><br />
+
+                        <TextField
+                          label="Enter the Role"
+                          variant="standard"
+                          fullWidth
+                          name="Role"
+                          value={formData.Role}
+                          onChange={handleChange}
+                        />
+
+                        <br /><br />
+
+                        <Button
+                          variant="contained"
+                          fullWidth
+                          onClick={handleSubmit}
+                        >
+                          Submit
+                        </Button>
                       </Box>
                     </Modal>
                     {/* Manager Addition */}

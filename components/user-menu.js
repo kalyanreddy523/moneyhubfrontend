@@ -49,6 +49,12 @@ export function UserMenu({ LeadsCount, conversionrate }) {
           icon: Shield,
           color: "bg-red-100 text-red-800 border-red-200",
         };
+        case "manager":
+        return {
+          label: "Manager",
+          icon: Shield,
+          color: "bg-red-100 text-red-800 border-red-200",
+        };
         case "partner_company":
         return {
           label: "Partner Company",

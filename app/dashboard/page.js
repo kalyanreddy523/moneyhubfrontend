@@ -199,6 +199,14 @@ export default function DashboardPage() {
           gradient: "from-red-500 to-red-600",
           commission: "Full Access",
         };
+        case "manager":
+        return {
+          label: "Manager",
+          icon: Shield,
+          color: "bg-red-100 text-red-800 border-red-200",
+          gradient: "from-red-500 to-red-600",
+          commission: "Full Access",
+        };
       case "gold_freelancer":
         return {
           label: "Gold Freelancer",
@@ -218,6 +226,14 @@ export default function DashboardPage() {
       case "partner_company":
         return {
           label: "Partner Company",
+          icon: Star,
+          color: "bg-blue-100 text-blue-800 border-blue-200",
+          gradient: "from-orange-500 to-orange-600",
+          commission: "5%",
+        }
+        case "freelancer":
+        return {
+          label: "Freelancer",
           icon: Star,
           color: "bg-blue-100 text-blue-800 border-blue-200",
           gradient: "from-orange-500 to-orange-600",
@@ -331,10 +347,16 @@ export default function DashboardPage() {
               {(user?.Role==='premium_freelancer' || user?.Role==='gold_freelancer') && (
                 <UserMenu LeadsCount={LeadsCount} conversionrate={conversionrate} />
               )}
+              {(user?.Role==='freelancer') && (
+                <UserMenu LeadsCount={LeadsCount} conversionrate={conversionrate} />
+              )}
               {(user?.Role==='partner_company') && (
                 <UserMenu LeadsCount={partnerleadscount} conversionrate={partnerconversion} />
               )}
               {(user?.Role==='admin') && (
+                <UserMenu LeadsCount={Adminleadscount} conversionrate={adminconversion} />
+              )}
+              {(user?.Role==='manager') && (
                 <UserMenu LeadsCount={Adminleadscount} conversionrate={adminconversion} />
               )}
             </div>
@@ -363,6 +385,12 @@ export default function DashboardPage() {
                           <div className="text-blue-100 text-sm">Total Leads</div>
                         </div>
                       )}
+                      {(user?.Role === 'freelancer') && (
+                        <div className="text-center">
+                          <div className="text-2xl font-bold">{LeadsCount}</div>
+                          <div className="text-blue-100 text-sm">Total Leads</div>
+                        </div>
+                      )}
                       {/* Partnerleadcount */}
                        {(user?.Role === 'partner_company') && (
                         <div className="text-center">
@@ -379,6 +407,13 @@ export default function DashboardPage() {
                       )}
 
                       {(user?.Role === 'premium_freelancer' || user?.Role === 'gold_freelancer') && (
+                        <div className="text-center">
+                          <div className="text-2xl font-bold">{PendingLeadsCount}</div>
+                          <div className="text-blue-100 text-sm">Active</div>
+                        </div>
+                      )}
+
+                      {(user?.Role === 'freelancer') && (
                         <div className="text-center">
                           <div className="text-2xl font-bold">{PendingLeadsCount}</div>
                           <div className="text-blue-100 text-sm">Active</div>
@@ -402,6 +437,13 @@ export default function DashboardPage() {
                       )}
 
                       {(user?.Role === 'premium_freelancer' || user?.Role === 'gold_freelancer') && (
+                        <div className="text-center">
+                          <div className="text-2xl font-bold">{conversionrate}%</div>
+                          <div className="text-blue-100 text-sm">Success Rate</div>
+                        </div>
+                      )}
+
+                      {(user?.Role === 'freelancer') && (
                         <div className="text-center">
                           <div className="text-2xl font-bold">{conversionrate}%</div>
                           <div className="text-blue-100 text-sm">Success Rate</div>
@@ -457,7 +499,7 @@ export default function DashboardPage() {
           : []),
 
         // Products - for freelancers, admin, and manager
-        ...(user?.Role === "premium_freelancer" ||
+        ...(user?.Role === "freelancer" ||
         user?.Role === "gold_freelancer" ||
         user?.Role === "admin" ||
         user?.Role === "manager"
@@ -468,7 +510,7 @@ export default function DashboardPage() {
         { id: "leads", label: "My Leads", icon: Target },
 
         // Earnings - for freelancers, admin, and manager
-        ...(user?.Role === "premium_freelancer" ||
+        ...(user?.Role === "freelancer" ||
         user?.Role === "gold_freelancer" ||
         user?.Role === "admin" ||
         user?.Role === "manager"
@@ -519,7 +561,7 @@ export default function DashboardPage() {
           <div className="min-h-screen pb-8">
             {activeSection === "overview" && (
               <>
-                {(user?.Role === "premium_freelancer" || user?.Role === "gold_freelancer") && (
+                {(user?.Role === "freelancer" || user?.Role === "gold_freelancer") && (
                   <div className="space-y-8">
                     {/* Quick Stats */}
                     <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-6">

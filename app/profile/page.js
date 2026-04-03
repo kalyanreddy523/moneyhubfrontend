@@ -105,7 +105,7 @@ const Profile = () => {
 
     const handleUpdateAgent = async () => {
         try {
-            const response = await fetch(`http://localhost:9000/agents/${data.id}`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/${data.id}`, {
                 method: 'PUT', // or 'POST' depending on your API
                 headers: {
                     'Content-Type': 'application/json',

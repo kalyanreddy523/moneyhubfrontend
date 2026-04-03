@@ -323,9 +323,9 @@ export const LeadsList = memo(({ PendingLeadsCount, CompletedLeadsCount }) => {
   // Get user role information
   const getUserRoleInfo = () => {
     switch (user?.Role) {
-      case "premium_freelancer":
+      case "freelancer":
         return {
-          label: "Premium Freelancer",
+          label: "Freelancer",
           icon: Star,
           color: "bg-blue-100 text-blue-800",
           share: "65%",
@@ -640,7 +640,7 @@ export const LeadsList = memo(({ PendingLeadsCount, CompletedLeadsCount }) => {
           </Modal>
           {/* Adding the Leads form */}
           {/* Add Lead Button - Available for all user types */}
-          {(user?.Role === "premium_freelancer" || user?.Role === "gold_freelancer") && (
+          {(user?.Role === "freelancer" || user?.Role === "gold_freelancer") && (
             <Button
               onClick={handleAddLead}
               className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white border-0"

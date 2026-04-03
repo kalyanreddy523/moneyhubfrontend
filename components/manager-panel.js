@@ -277,7 +277,7 @@ export function ManagerPanel({ completedleads, pendingleads, conversionrate }) {
           <div className="flex items-center space-x-4">
             <Badge className="bg-red-100 text-red-800 border-red-200">
               <Shield className="w-3 h-3 mr-1" />
-              Administrator
+              Manager
             </Badge>
             <Button variant="outline" size="sm" onClick={() => {
               FetchAgents()
@@ -602,9 +602,6 @@ export function ManagerPanel({ completedleads, pendingleads, conversionrate }) {
               variant="outlined"
               margin="normal"
             >
-              <MenuItem value="agent">Agent</MenuItem>
-              <MenuItem value="gold_freelancer">Gold Freelancer</MenuItem>
-              <MenuItem value="premium_freelancer">Premium Freelancer</MenuItem>
               <MenuItem value="freelancer">Freelancer</MenuItem>
             </TextField>
 

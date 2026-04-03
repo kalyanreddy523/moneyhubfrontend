@@ -38,6 +38,7 @@ import Modal from '@mui/material/Modal';
 import { useEnhancedProductStore } from "../lib/enhanced-product-store";
 import { ProductLeadForm } from "./product-lead-form";
 import { useAuth } from "./auth-provider";
+import EditProductModal from "./Editproductmodal";
 
 const categoryIcons = {
   TrendingUp,
@@ -131,6 +132,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
     getPopularProductsByCategory,
     searchProducts,
     resetSelection,
+    fetchCategories
   } = useEnhancedProductStore();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -140,6 +142,8 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
   const [ProductCommision, setProductCommision] = useState([]);
   const [Products, setProducts] = useState([]);
   const [open, setOpen] = React.useState(false);
+  const [productopen, setProductOpen] = useState(false);
+  const [selectedType, setSelectedType] = useState('');
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
   const [comissionopen, setComissionopen] = useState(false);
@@ -147,6 +151,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
   const handleComissionClose = () => setComissionopen(false);
   const [producttype, setProducttype] = useState('');
   const [productnames, setProductnames] = useState(['']);
+  const [Managercomission, setManagerComission] = useState('');
   const [Partnercomission, setPartnerComission] = useState('');
   const [Goldcomission, setGoldComission] = useState('');
   const [Premiumcomission, setPremiumComission] = useState('');
@@ -182,6 +187,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
   useEffect(() => {
     FetchCommision();
     FetchProducts();
+    fetchCategories();
   }, [])
 
   const handleleadClose = () => {
@@ -256,7 +262,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
   // Submit the form
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const data = { producttype, productnames, Partnercomission, Goldcomission, Premiumcomission };
+    const data = { producttype, productnames, Partnercomission, Goldcomission, Premiumcomission, Managercomission };
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`, {
         method: 'POST',
@@ -304,7 +310,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
   // Get user role information
   const getUserRoleInfo = () => {
     switch (user?.Role) {
-      case "premium_freelancer":
+      case "freelancer":
         return {
           label: "Premium Freelancer",
           icon: Star,
@@ -355,33 +361,52 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
   const roleInfo = getUserRoleInfo();
 
   // Get filtered products based on search and category
+  // const getFilteredProducts = () => {
+  //   if (!selectedCategory) return [];
+
+  //   let products = searchQuery
+  //     ? searchProducts(searchQuery, selectedCategory.producttype)
+  //     : getProductsByCategory(selectedCategory.producttype);
+
+  //   // Sort products
+  //   switch (sortBy) {
+  //     case "commission":
+  //       products = products.sort((a, b) => b.commissionRate - a.commissionRate);
+  //       break;
+  //     case "popular":
+  //       products = products.sort((a, b) => (b.isPopular ? 1 : 0) - (a.isPopular ? 1 : 0));
+  //       break;
+  //     case "name":
+  //       products = products.sort((a, b) => a.name.localeCompare(b.name));
+  //       break;
+  //     default:
+  //       break;
+  //   }
+
+  //   return products;
+  // };
   const getFilteredProducts = () => {
     if (!selectedCategory) return [];
 
-    let products = searchQuery
-      ? searchProducts(searchQuery, selectedCategory.id)
-      : getProductsByCategory(selectedCategory.id);
+    let filtered = Products.filter(
+      (item) =>
+        item.producttype?.trim().toLowerCase() ===
+        selectedCategory.producttype?.trim().toLowerCase()
+    );
 
-    // Sort products
-    switch (sortBy) {
-      case "commission":
-        products = products.sort((a, b) => b.commissionRate - a.commissionRate);
-        break;
-      case "popular":
-        products = products.sort((a, b) => (b.isPopular ? 1 : 0) - (a.isPopular ? 1 : 0));
-        break;
-      case "name":
-        products = products.sort((a, b) => a.name.localeCompare(b.name));
-        break;
-      default:
-        break;
+    if (searchQuery) {
+      filtered = filtered.filter((item) =>
+        item.productnames.some((name) =>
+          name.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+      );
     }
 
-    return products;
+    return filtered;
   };
 
   const filteredProducts = getFilteredProducts();
-  const popularProducts = selectedCategory ? getPopularProductsByCategory(selectedCategory.Id) : [];
+  const popularProducts = selectedCategory ? getPopularProductsByCategory(selectedCategory.producttype) : [];
 
   // Handle product selection and lead creation
   const handleCreateLead = (product) => {
@@ -451,7 +476,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
           )}
           <div className="flex-1 min-w-0">
             <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 truncate">
-              {selectedCategory ? selectedCategory.ProductType : "Product Categories"}
+              {selectedCategory ? selectedCategory.producttype : "Product Categories"}
             </h1>
             <p className="text-gray-600 mt-1 text-sm lg:text-base">
               {selectedCategory
@@ -494,7 +519,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
         // Category Selection View
         <div className="space-y-8">
           {/* Premium/Gold Freelancer Welcome */}
-          {(user?.role === "premium_freelancer" || user?.role === "gold_freelancer") && (
+          {(user?.role === "freelancer" || user?.role === "gold_freelancer") && (
             <Alert className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
               <Award className="h-4 w-4 text-yellow-600" />
               <AlertDescription className="text-yellow-800">
@@ -560,6 +585,10 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
                       </div>
                       <br />
                       <div>
+                        <label>Manager Commission:</label>
+                        <Input type="number" step="any" name="Managercomission" value={Managercomission} onChange={(e) => setManagerComission(e.target.value)} required />
+                      </div>
+                      <div>
                         <label>Partner Commission:</label>
                         <Input type="number" step="any" name="Partnercomission" value={Partnercomission} onChange={(e) => setPartnerComission(e.target.value)} required />
                       </div>
@@ -576,6 +605,14 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
                   </Box>
                 </Modal>
                 {/* Adding product Modal */}
+                <EditProductModal
+                  productType={selectedType}
+                  isOpen={productopen}
+                  onClose={() => setProductOpen(false)}
+                  onSuccess={() => {
+                    console.log("refresh list");
+                  }}
+                />
               </div>
             </div>
           )}
@@ -589,7 +626,6 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
               return (
                 <Card
                   key={category.producttype}
-                  onClick={() => setSelectedCategory(category)}
                   className="bg-white"
                 >
                   <div className={``}></div>
@@ -603,16 +639,28 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
                         <div className="text-xs text-gray-500">Products</div>
                       </div>
                       {user?.Role === 'admin' && (
-                        <div>
-                          <Button onClick={() => handleProductDelete(category.producttype)}>Delete</Button>
-                        </div>
+                        <>
+                          <div>
+                            <Button
+                              onClick={() => {
+                                setSelectedType(category.producttype);
+                                setProductOpen(true);
+                              }}
+                            >
+                              Edit Product
+                            </Button>
+                          </div>
+                          <div>
+                            <Button onClick={() => handleProductDelete(category.producttype)}>Delete</Button>
+                          </div>
+                        </>
                       )}
                     </div>
 
                     <h3 className="text-xl font-bold text-gray-900 mb-2">{category.producttype}</h3>
                     <p className="text-gray-600 mb-4">{category.description}</p>
 
-                    {user?.Role === 'premium_freelancer' && (
+                    {user?.Role === 'freelancer' && (
                       <div className="flex items-center justify-between">
                         <span className="text-sm text-gray-500">Commission</span>
                         <span className="font-semibold text-green-600">{category.Premiumcomission}%</span>
@@ -637,6 +685,10 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
 
                     {user?.Role === 'admin' && (
                       <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-500">Manager Commission</span>
+                          <span className="font-semibold text-green-600">{category.Managercomission}%</span>
+                        </div>
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-500">Partner Commission</span>
                           <span className="font-semibold text-green-600">{category.Partnercomission}%</span>
@@ -667,7 +719,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
                         )} */}
                       </div>
                     </div>
-                    {(user?.Role === 'premium_freelancer' || user?.Role === 'gold_freelancer') && (
+                    {(user?.Role === 'freelancer' || user?.Role === 'gold_freelancer') && (
                       <div className="pt-2">
                         <Modal
                           open={Leadform}
@@ -808,7 +860,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
-                  placeholder={`Search ${selectedCategory.name.toLowerCase()}...`}
+                  placeholder={`Search ${selectedCategory?.producttype?.toLowerCase() || "products"}...`}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10"
@@ -844,7 +896,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
             <div className="mb-8">
               <div className="flex items-center mb-4">
                 <Star className="h-5 w-5 text-yellow-500 mr-2" />
-                <h3 className="text-lg font-semibold text-gray-900">Popular {selectedCategory.name}</h3>
+                <h3 className="text-lg font-semibold text-gray-900">Popular {selectedCategory.producttype}</h3>
                 <Badge className="ml-2 bg-yellow-100 text-yellow-800 border-0">Trending</Badge>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -856,7 +908,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
                           <Star className="h-3 w-3 mr-1" />
                           Popular
                         </Badge>
-                        <div className="text-sm font-medium text-green-600">{product.commissionRate}% commission</div>
+                        <div className="text-sm font-medium text-green-600">{product.Premiumcomission}% commission</div>
                       </div>
                       <h4 className="font-semibold text-gray-900 mb-2">{product.name}</h4>
                       <p className="text-sm text-gray-600 mb-3">{product.shortDescription}</p>
@@ -872,7 +924,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
                       </div>
 
                       <Button
-                        onClick={() => handleCreateLead(product)}
+                        onClick={() => setLeadform(true)}
                         size="sm"
                         className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white border-0"
                       >
@@ -891,7 +943,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
           <div>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">
-                {searchQuery ? `Search Results (${filteredProducts.length})` : `All ${selectedCategory.name}`}
+                {searchQuery ? `Search Results (${filteredProducts.length})` : `All ${selectedCategory.producttype}`}
               </h3>
               <div className="text-sm text-gray-500">
                 Your commission rate: <span className="font-semibold text-green-600">{roleInfo.share}</span>
@@ -904,14 +956,14 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
                 <h3 className="text-xl font-semibold text-gray-600 mb-2">No products found</h3>
                 <p className="text-gray-500">
                   {searchQuery
-                    ? `No products match "${searchQuery}" in ${selectedCategory.name}`
-                    : `No products available in ${selectedCategory.name} category`}
+                    ? `No products match "${searchQuery}" in ${selectedCategory.producttype}`
+                    : `No products available in ${selectedCategory.producttype} category`}
                 </p>
               </Card>
             ) : (
               <div className={displayMode === "grid" ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" : "space-y-4"}>
                 {filteredProducts.map((product) => {
-                  const colors = colorClasses[selectedCategory.color];
+                  const colors = colorClasses[selectedCategory.color] || colorClasses.blue;
                   const estimatedEarning = calculateEarning(product);
 
                   return (
@@ -938,7 +990,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
                           <div className="space-y-3 mb-4">
                             <div className="flex items-center justify-between text-sm">
                               <span className="text-gray-500">Commission Rate</span>
-                              <span className="font-semibold text-green-600">{product.commissionRate}%</span>
+                              <span className="font-semibold text-green-600">{product.Premiumcomission}%</span>
                             </div>
 
                             <div className="flex items-center justify-between text-sm">
@@ -964,7 +1016,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
 
                           {displayMode === "grid" && (
                             <>
-                              <div className="mb-4">
+                              {/* <div className="mb-4">
                                 <div className="text-xs text-gray-500 mb-2">Key Features:</div>
                                 <div className="flex flex-wrap gap-1">
                                   {product.features.slice(0, 3).map((feature, index) => (
@@ -978,7 +1030,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
                                     </Badge>
                                   )}
                                 </div>
-                              </div>
+                              </div> */}
 
                               <div className="text-xs text-gray-500 mb-4">Partner: {product.partnerCompany}</div>
                             </>
@@ -987,7 +1039,7 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
 
                         <div className={displayMode === "list" ? "ml-6" : ""}>
                           <Button
-                            onClick={() => handleCreateLead(product)}
+                            onClick={() => setLeadform(true)}
                             className={`${displayMode === "list" ? "px-6" : "w-full"} bg-gradient-to-r ${colors.gradient
                               } hover:opacity-90 text-white border-0`}
                           >

@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Textarea } from "./ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "./ui/dialog";
 import { Alert, AlertDescription } from "./ui/alert";
+import { useAuth } from "./auth-provider";
 
 import {
   Building2,
@@ -60,6 +61,7 @@ export function PartnerCompanyManagement() {
 
 
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const { user } = useAuth();
 
 
   const [formData, setFormData] = useState({
@@ -128,7 +130,7 @@ export function PartnerCompanyManagement() {
       }
     } catch (error) {
       console.error("Failed to add company:", error);
-    } 
+    }
   };
 
 
@@ -138,10 +140,10 @@ export function PartnerCompanyManagement() {
       return;
     }
     try {
-      const response=await fetch(`${process.env.NEXT_PUBLIC_API_URL}/partner/${companyId}`,{
-        method:'DELETE',
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/partner/${companyId}`, {
+        method: 'DELETE',
       })
-      if(response.ok){
+      if (response.ok) {
         alert("Partner Deleted Succesfully");
         fetchCompanies();
       }
@@ -165,40 +167,44 @@ export function PartnerCompanyManagement() {
           </h3>
           <p className="text-gray-600 mt-1">Manage partner companies and their authorized personnel</p>
         </div>
-            <Button onClick={()=>setShowAddDialog(true)} className="bg-green-600 hover:bg-green-700">
+        {user?.Role === 'admin' && (
+          <>
+            <Button onClick={() => setShowAddDialog(true)} className="bg-green-600 hover:bg-green-700">
               <Plus className="w-4 h-4 mr-2" />
               Add Company
             </Button>
-          <Modal
-            open={showAddDialog}
-            onClose={()=>setShowAddDialog(false)}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <Box sx={style}>
-              <div className="">
-              <div className="p-4">
-                <Input type="text" name="CompanyName" value={formData.CompanyName} onChange={handleChange} placeholder="enter the company name" className="w-full border rounded px-3 py-2" />
-                <br />
-                <Input type="text" name="Name" value={formData.Name} onChange={handleChange} placeholder="enter the Manager Name" className="w-full border rounded px-3 py-2" />
-                <br />
-                <Input type="text" name="Email" value={formData.Email} onChange={handleChange} placeholder="enter the Email" className="w-full border rounded px-3 py-2" />
-                <br />
-                <Input type="text" name="Password" value={formData.Password} onChange={handleChange} placeholder="enter the password" className="w-full border rounded px-3 py-2" />
-                <br />
-                <Input type="text" name="Mobile" value={formData.Mobile} onChange={handleChange} placeholder="enter the mobile no" className="w-full border rounded px-3 py-2" />
-                <br />
-                <Input type="text" name="Location" value={formData.Location} onChange={handleChange} placeholder="enter the Address" className="w-full border rounded px-3 py-2" />
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setShowAddDialog(false)}>Cancel</Button>
-                <Button onClick={handleAddCompany}>
-                  AddCompany
-                </Button>
-              </div>
-            </div>
-            </Box>
-          </Modal>
+            <Modal
+              open={showAddDialog}
+              onClose={() => setShowAddDialog(false)}
+              aria-labelledby="modal-modal-title"
+              aria-describedby="modal-modal-description"
+            >
+              <Box sx={style}>
+                <div className="">
+                  <div className="p-4">
+                    <Input type="text" name="CompanyName" value={formData.CompanyName} onChange={handleChange} placeholder="enter the company name" className="w-full border rounded px-3 py-2" />
+                    <br />
+                    <Input type="text" name="Name" value={formData.Name} onChange={handleChange} placeholder="enter the Manager Name" className="w-full border rounded px-3 py-2" />
+                    <br />
+                    <Input type="text" name="Email" value={formData.Email} onChange={handleChange} placeholder="enter the Email" className="w-full border rounded px-3 py-2" />
+                    <br />
+                    <Input type="text" name="Password" value={formData.Password} onChange={handleChange} placeholder="enter the password" className="w-full border rounded px-3 py-2" />
+                    <br />
+                    <Input type="text" name="Mobile" value={formData.Mobile} onChange={handleChange} placeholder="enter the mobile no" className="w-full border rounded px-3 py-2" />
+                    <br />
+                    <Input type="text" name="Location" value={formData.Location} onChange={handleChange} placeholder="enter the Address" className="w-full border rounded px-3 py-2" />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setShowAddDialog(false)}>Cancel</Button>
+                    <Button onClick={handleAddCompany}>
+                      AddCompany
+                    </Button>
+                  </div>
+                </div>
+              </Box>
+            </Modal>
+          </>
+        )}
 
       </div>
 
@@ -219,7 +225,9 @@ export function PartnerCompanyManagement() {
                   <p className="text-sm text-gray-600 mt-1">Address: {company.Location}</p>
                   <p className="text-sm text-gray-600 mt-1">Contact: {company.Mobile}</p>
                 </div>
-                <Button onClick={()=>handleDeleteCompany(company.id)} >Delete</Button>
+                {user?.Role === 'admin' && (
+                  <Button onClick={() => handleDeleteCompany(company.id)} >Delete</Button>
+                )}
                 {/* <div className="flex items-center gap-2">
                   <Badge className={getAccessLevelColor(company.accessLevel)}>{company.accessLevel}</Badge>
                   {company.isActive ? (
