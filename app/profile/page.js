@@ -48,6 +48,7 @@ const Profile = () => {
         return () => clearInterval(timer);
     }, []);
 
+
     const { user } = useAuth();
     const [currentTime, setCurrentTime] = useState(new Date());
     const [Name, setName] = useState('');
@@ -128,7 +129,7 @@ const Profile = () => {
 
 
     const fetchProducts = () => {
-        fetch('http://localhost:8080/api/products')
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`)
             .then(response => response.json())
             .then(data => setProducts(data));
     }

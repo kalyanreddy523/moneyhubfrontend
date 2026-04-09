@@ -118,7 +118,7 @@ export default function LoginPage() {
               </div>
               <div>
                 <h1 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-                  Moneymitra Dashboard
+                  Partymer Dashboard
                 </h1>
               </div>
             </div>

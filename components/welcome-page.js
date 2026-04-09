@@ -257,7 +257,7 @@ export function WelcomePage() {
                 </div>
                 <div>
                   <h1 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-                    Moneymitra Dashboard
+                    Partymer Dashboard
                   </h1>
                   <p className="text-xs text-gray-500">
                     {formatDate(currentTime)} • {formatTime(currentTime)}
@@ -618,7 +618,7 @@ export function WelcomePage() {
                    <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl shadow-lg">
                      <CheckCircle className="h-6 w-6 text-white" />
                    </div>
-                   <h3 className="text-lg font-bold text-gray-900">MoneyHub</h3>
+                   <h3 className="text-lg font-bold text-gray-900">Partymer</h3>
                  </div>
                  <p className="text-gray-600 text-sm">
                    India's leading financial cooperative platform helping thousands earn substantial income through premium

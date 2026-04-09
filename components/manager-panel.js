@@ -121,7 +121,7 @@ export function ManagerPanel({ completedleads, pendingleads, conversionrate }) {
   }
 
   const FetchLeads = () => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/leads`)
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/manager/leads?managerid=${user?.id}`)
       .then(response => response.json())
       .then(data => {
         setLeadsdata(data)
@@ -175,7 +175,8 @@ export function ManagerPanel({ completedleads, pendingleads, conversionrate }) {
           Location: newUser.location,
           Role: newUser.role,
           Experience:newUser.experience,
-          Motivation:newUser.motivation
+          Motivation:newUser.motivation,
+          managerid:user?.id
         })
       })
 

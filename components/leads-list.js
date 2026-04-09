@@ -59,6 +59,7 @@ export const LeadsList = memo(({ PendingLeadsCount, CompletedLeadsCount }) => {
   const [Leadform, setLeadform] = useState(false);
   const [leads, setLeads] = useState([]);
   const [adminleads, setAdminleads] = useState([]);
+  const[managerleads,setManagerleads]=useState([]);
   const [partnerleads, setPartnerLeads] = useState([]);
   const [partnerdata, setPartnerdata] = useState([]);
   const [AgentId, setAgentId] = useState('');
@@ -161,6 +162,24 @@ export const LeadsList = memo(({ PendingLeadsCount, CompletedLeadsCount }) => {
       });
   }
 
+    const FetchManagerLeads = () => {
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/managers/leads?managerid=${user?.id}`)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.json();
+      })
+      .then(data => {
+        setManagerleads(data);
+        console.log(data);
+        // You can update state or UI here with the fetched data
+      })
+      .catch(error => {
+        console.error('There was a problem with the fetch operation:', error);
+      });
+  }
+
   const FetchPartners = () => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/partner/role`)
       .then(response => {
@@ -183,6 +202,7 @@ export const LeadsList = memo(({ PendingLeadsCount, CompletedLeadsCount }) => {
 
   useEffect(() => {
     FetchAdminLeads();
+    FetchManagerLeads();
     FetchPartners();
   }, [])
 
@@ -437,6 +457,31 @@ export const LeadsList = memo(({ PendingLeadsCount, CompletedLeadsCount }) => {
     return true;
   });
 
+    const filteredManagerLeads = managerleads.filter((lead) => {
+    // For non-admin users, only show their own leads
+    // if (user?.Role !== "admin" && lead.SubmittedBy !== user?.Email) {
+    //   return false;
+    // }
+
+    // Apply search filter
+    if (searchTerm && !lead.Name?.toLowerCase().includes(searchTerm.toLowerCase())) {
+      return false;
+    }
+
+    // Apply status filter
+    if (statusFilter !== "all" && lead.Status !== statusFilter) {
+      return false;
+    }
+
+    // Apply category filter - handle undefined productName
+    const leadCategory = lead.Product || lead.category || "Uncategorized";
+    if (categoryFilter !== "all" && leadCategory !== categoryFilter) {
+      return false;
+    }
+
+    return true;
+  });
+
   // Filter leads based on user role
   const filteredPartnerLeads = partnerleads.filter((lead) => {
     // For non-admin users, only show their own leads
@@ -653,7 +698,7 @@ export const LeadsList = memo(({ PendingLeadsCount, CompletedLeadsCount }) => {
       </div>
 
       {/* Role-specific Welcome Message */}
-      {(user?.Role === "premium_freelancer" || user?.Role === "gold_freelancer") && (
+      {(user?.Role === "freelancer" || user?.Role === "gold_freelancer") && (
         <Alert className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
           <Target className="h-4 w-4 text-yellow-600" />
           <AlertDescription className="text-yellow-800">
@@ -728,7 +773,7 @@ export const LeadsList = memo(({ PendingLeadsCount, CompletedLeadsCount }) => {
       </div>
 
       {/* Filters */}
-      {(user?.Role === "premium_freelancer" || user?.Role === "gold_freelancer") && (
+      {(user?.Role === "freelancer" || user?.Role === "gold_freelancer") && (
         <Card className="shadow-lg border-0 bg-gradient-to-r from-white to-purple-50 p-3">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -923,6 +968,71 @@ export const LeadsList = memo(({ PendingLeadsCount, CompletedLeadsCount }) => {
         </Card>
       )}
 
+      {(user?.Role === "manager") && (
+        <Card className="shadow-lg border-0 bg-gradient-to-r from-white to-purple-50 p-3">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Filter className="h-5 w-5" />
+              Filter Leads
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <label className="text-sm font-medium mb-2 block">Search</label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Input
+                    placeholder="Search by customer name..."
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium mb-2 block">Status</label>
+                <Select value={statusFilter} onValueChange={handleStatusFilterChange}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
+                    <SelectItem value="rejected">Rejected</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium mb-2 block">Category</label>
+                <Select value={categoryFilter} onValueChange={handleCategoryFilterChange}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {categories.map((category) => (
+                      <SelectItem key={category} value={category}>
+                        {category}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex items-end">
+                <Button onClick={handleSyncData} variant="outline" className="w-full bg-transparent">
+                  Refresh
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Leads List */}
       <Card className="shadow-lg border-0 p-3">
         <CardHeader className="bg-gradient-to-r from-white to-blue-50">
@@ -934,7 +1044,7 @@ export const LeadsList = memo(({ PendingLeadsCount, CompletedLeadsCount }) => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {(user?.Role === "premium_freelancer" || user?.Role === "gold_freelancer") && (
+          {(user?.Role === "freelancer" || user?.Role === "gold_freelancer") && (
             filteredLeads.length === 0 ? (
               <div className="text-center py-12">
                 <Target className="h-16 w-16 text-gray-300 mx-auto mb-4" />
@@ -1105,6 +1215,87 @@ export const LeadsList = memo(({ PendingLeadsCount, CompletedLeadsCount }) => {
           {(user?.Role === "admin") && (
             <div className="space-y-4">
               {filteredAdminLeads.map((lead) => (
+                <div
+                  key={lead.ID}
+                  className="border rounded-lg p-4 bg-gradient-to-r from-white to-gray-50 hover:shadow-md transition-shadow"
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-lg flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        {lead.Name || "Unknown Customer"}
+                      </h3>
+                      <div className="flex items-center gap-4 text-sm text-gray-600 mt-1">
+                        <span className="flex items-center gap-1">
+                          <Phone className="h-3 w-3" />
+                          {lead.PhoneNo || "No phone"}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {formatDate(lead.Date)}
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="fw-bold">AssignTo:</label>
+                      <select value={assignedTo} onChange={(event) => handleassignedChange(event, lead.ID)}>
+                        <option value={lead.assignedto}>{lead.assignedto}</option>
+                        {partnerdata.map((partner) => (
+                          <option key={partner.CompanyName} value={partner.CompanyName}>
+                            {partner.CompanyName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex flex-col items-end gap-2">
+                      <Badge className={getStatusColor(lead.Status)}>{lead.Status || "Unknown"}</Badge>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                    <div className="flex items-center gap-2">
+                      <Building2 className="h-4 w-4 text-gray-400" />
+                      <span className="text-sm">
+                        <strong>Product:</strong> {lead.Product || "Unknown Product"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Mail className="h-4 w-4 text-gray-400" />
+                      <span className="text-sm">
+                        <strong>Email:</strong> {lead.Email || "No email"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <DollarSign className="h-4 w-4 text-gray-400" />
+                      <span className="text-sm">
+                        <strong>Investment:</strong> {formatCurrency(lead.Investment)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {lead.notes && (
+                    <div className="mb-3">
+                      <p className="text-sm text-gray-600">
+                        <strong>Notes:</strong> {lead.Notes}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between pt-3 border-t">
+                    <div className="flex items-center gap-2 text-sm text-gray-500">
+                      <span>Submitted by: {lead.SubmittedBy || "Unknown"}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-green-600">
+                      <span>Est. Commission: {formatCurrency(lead.estimatedCommission)}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {(user?.Role === "manager") && (
+            <div className="space-y-4">
+              {filteredManagerLeads.map((lead) => (
                 <div
                   key={lead.ID}
                   className="border rounded-lg p-4 bg-gradient-to-r from-white to-gray-50 hover:shadow-md transition-shadow"

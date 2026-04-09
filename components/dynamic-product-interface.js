@@ -199,8 +199,12 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
     setLeadData(prev => ({
       ...prev,
       [name]: value,
-      SubmittedBy: agentid
+      SubmittedBy: user?.id
     }));
+    setLeadProduct((prev) => ({
+    ...prev,
+    selectedProduct: e.target.value
+  }));
   };
 
   const handleLeadsSubmit = async () => {
@@ -231,7 +235,6 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
           CreatedDate: ''
         });
         setLeadform(false);
-        fetchLeads();
       } else {
         alert('Error: ' + data.error);
       }
@@ -298,8 +301,8 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
         method: 'GET'
       });
       const result = await res.json();
-      console.log(result);
       setLeadProduct(result);
+      console.log(leadproduct);
       setLeadform(true);
     } catch (err) {
       alert('Error: ' + err.message);
@@ -780,16 +783,17 @@ export function DynamicProductInterface({ onBack, showBackButton = false, backBu
                               />
                               {/* Product could be text or select; here using Select control */}
                               <select
-                                value={Leaddata.Product}
+                                value={leadproduct.selectedProduct || ""}
                                 onChange={handleChange}
                                 className="mt-2"
                               >
                                 <option value="" disabled>
                                   Select a product
                                 </option>
-                                {options.map((option, index) => (
-                                  <option key={index} value={option}>
-                                    {option}
+
+                                {leadproduct.productnames?.map((product, index) => (
+                                  <option key={index} value={product}>
+                                    {product}
                                   </option>
                                 ))}
                               </select>

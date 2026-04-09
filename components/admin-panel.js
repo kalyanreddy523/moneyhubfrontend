@@ -207,36 +207,42 @@ export function AdminPanel({ completedleads, pendingleads, conversionrate }) {
   // Safe category calculations
   const safeCategories = categories || []
 
-const handleSubmit = async () => {
-  try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/partner/addpartner`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(formData)
-    });
+  const handleSubmit = async () => {
+    console.log("🔥 FORM SUBMITTED");
 
-    const data = await response.json();
-
-    if (data.status === 201) {
-      alert("Manager Created Successfully");
-      handleClose();
-
-      setFormData({
-        Name: "",
-        Email: "",
-        Password: "",
-        Mobile: "",
-        Location: "",
-        Role: ""
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/partner/addpartner`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(formData)
       });
+
+      console.log("Response status:", response.status);
+
+      const data = await response.json();
+      console.log("Response data:", data);
+
+      if (response.status === 201) {  // ✅ FIXED
+        alert("Manager Created Successfully");
+        handleClose();
+
+        setFormData({
+          Name: "",
+          Email: "",
+          Password: "",
+          Mobile: "",
+          Location: "",
+          Role: ""
+        });
+      }
+
+    } catch (err) {
+      console.error(err);
+      alert("Error creating manager");
     }
-  } catch (err) {
-    console.error(err);
-    alert("Error creating manager");
-  }
-};
+  };
 
   return (
     <>
@@ -622,9 +628,9 @@ const handleSubmit = async () => {
                         <br /><br />
 
                         <Button
-                          variant="contained"
-                          fullWidth
+                          type="button"
                           onClick={handleSubmit}
+                          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0"
                         >
                           Submit
                         </Button>

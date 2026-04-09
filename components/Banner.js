@@ -8,7 +8,7 @@ export default function MoneyhubBanner() {
         <span role="img" aria-label="Infinity">∞</span>
       </div>
       <h2 className="mh-banner-title">
-        Welcome to <span className="mh-gradient-text">Moneyhub</span>
+        Welcome to <span className="mh-gradient-text">Partymer</span>
       </h2>
       <div className="mh-banner-green">₹ You can earn between</div>
       <div className="mh-banner-row">
